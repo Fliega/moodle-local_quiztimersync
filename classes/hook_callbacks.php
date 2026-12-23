@@ -1,5 +1,5 @@
 <?php
-// This file is part of Moodle - http://moodle.org/
+// This file is part of Moodle - https://moodle.org/
 //
 // Moodle is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -12,41 +12,43 @@
 // GNU General Public License for more details.
 //
 // You should have received a copy of the GNU General Public License
-// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
-
-/**
- * Library of functions for Collab Whiteboard.
- *
- * @package    local_quiztimersync
- * @author     Fliega (https://github.com/Fliega)
- * @copyright  2026 Fliega
- * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- */
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 namespace local_quiztimersync;
 
 use core\hook\output\before_footer_html_generation;
 
 /**
- * Loads the sync JavaScript on the quiz attempt page.
+ * Loads the synchronisation on the quiz attempt page.
+ *
+ * @package    local_quiztimersync
+ * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @author     Fliega
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class hook_callbacks {
+    /** @var int Shortest time between two requests of a browser, in seconds. */
+    private const MIN_INTERVAL = 5;
 
+    /** @var int Time between two requests when the setting is empty, in seconds. */
+    private const DEFAULT_INTERVAL = 15;
+
+    /**
+     * Adds the JavaScript module to the attempt page.
+     *
+     * @param before_footer_html_generation $hook Hook of the page being shown.
+     */
     public static function before_footer(before_footer_html_generation $hook): void {
         global $PAGE;
 
-        if ($PAGE->pagetype !== 'mod-quiz-attempt') {
-            return;
-        }
-        if (!get_config('local_quiztimersync', 'enabled')) {
+        if ($PAGE->pagetype !== 'mod-quiz-attempt' || !get_config('local_quiztimersync', 'enabled')) {
             return;
         }
         $attemptid = optional_param('attempt', 0, PARAM_INT);
         if (!$attemptid) {
             return;
         }
-        $interval = max(5, (int) get_config('local_quiztimersync', 'interval') ?: 15);
-
-        $PAGE->requires->js_call_amd('local_quiztimersync/sync', 'init', [$attemptid, $interval]);
+        $interval = (int)get_config('local_quiztimersync', 'interval') ?: self::DEFAULT_INTERVAL;
+        $PAGE->requires->js_call_amd('local_quiztimersync/sync', 'init', [$attemptid, max(self::MIN_INTERVAL, $interval)]);
     }
 }

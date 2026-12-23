@@ -1,5 +1,5 @@
 <?php
-// This file is part of Moodle - http://moodle.org/
+// This file is part of Moodle - https://moodle.org/
 //
 // Moodle is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -12,29 +12,35 @@
 // GNU General Public License for more details.
 //
 // You should have received a copy of the GNU General Public License
-// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Library of functions for Collab Whiteboard.
+ * Site settings for local_quiztimersync.
  *
  * @package    local_quiztimersync
- * @author     Fliega (https://github.com/Fliega)
- * @copyright  2026 Fliega
- * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @author     Fliega
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
 if ($hassiteconfig) {
-    $settings = new admin_settingpage('local_quiztimersync',
-        get_string('pluginname', 'local_quiztimersync'));
+    $settings = new admin_settingpage('local_quiztimersync', get_string('pluginname', 'local_quiztimersync'));
     $ADMIN->add('localplugins', $settings);
 
-    $settings->add(new admin_setting_configcheckbox('local_quiztimersync/enabled',
+    $settings->add(new admin_setting_configcheckbox(
+        'local_quiztimersync/enabled',
         get_string('enabled', 'local_quiztimersync'),
-        get_string('enabled_desc', 'local_quiztimersync'), 1));
+        get_string('enabled_desc', 'local_quiztimersync'),
+        1
+    ));
 
-    $settings->add(new admin_setting_configtext('local_quiztimersync/interval',
+    $settings->add(new admin_setting_configtext(
+        'local_quiztimersync/interval',
         get_string('interval', 'local_quiztimersync'),
-        get_string('interval_desc', 'local_quiztimersync'), 15, PARAM_INT));
+        get_string('interval_desc', 'local_quiztimersync'),
+        15,
+        PARAM_INT
+    ));
 }

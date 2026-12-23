@@ -1,56 +1,124 @@
-// This file is part of Moodle - http://moodle.org/
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Keeps the quiz countdown in step with the server so that time added
- * by an override appears immediately.
+ * Keeps the quiz countdown in step with the server, so changes made by an override appear without a page reload.
  *
  * @module     local_quiztimersync/sync
+ * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @author     Fliega
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-define(['core/ajax'], function(Ajax) {
-    var timeoutId = null;
+import Ajax from 'core/ajax';
 
-    var timerReady = function() {
-        return window.M && M.mod_quiz && M.mod_quiz.timer &&
-            M.mod_quiz.timer.Y && typeof M.mod_quiz.timer.updateEndTime === 'function';
-    };
+/** @var {string} Element of the quiz module around the countdown. */
+const WRAPPER = '#quiz-timer-wrapper';
 
-    var poll = function(attemptId, intervalMs) {
-        Ajax.call([{
+let timeoutId = null;
+
+/**
+ * The countdown of the quiz module.
+ *
+ * @returns {Object|null} Null while the page has no running countdown.
+ */
+const getTimer = () => {
+    const timer = window.M?.mod_quiz?.timer;
+    return timer?.Y ? timer : null;
+};
+
+/**
+ * Shows or hides the countdown.
+ *
+ * @param {boolean} visible
+ */
+const showTimer = (visible) => {
+    const wrapper = document.querySelector(WRAPPER);
+    if (wrapper) {
+        wrapper.style.display = visible ? 'flex' : 'none';
+    }
+};
+
+/**
+ * Applies the time left to the countdown.
+ *
+ * @param {number} timeLeft Seconds left, or -1 when there is nothing to count down.
+ */
+const apply = (timeLeft) => {
+    const timer = getTimer();
+    if (!timer) {
+        return;
+    }
+    if (timeLeft < 0) {
+        // The limit was removed. Left alone, the old countdown would still submit the attempt.
+        timer.stop();
+        timer.endtime = Infinity;
+        showTimer(false);
+        return;
+    }
+    if (Math.abs(Date.now() + timeLeft * 1000 - timer.endtime) > timer.threshold) {
+        // The quiz module starts a new update loop with each new end time, so the old one has to stop first.
+        timer.stop();
+        timer.updateEndTime(timeLeft);
+        showTimer(true);
+    }
+};
+
+/**
+ * Plans the next request.
+ *
+ * @param {number} attemptId
+ * @param {number} intervalMs Regular time between two requests.
+ * @param {number} delayMs Time until this request.
+ */
+const schedule = (attemptId, intervalMs, delayMs) => {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => poll(attemptId, intervalMs), delayMs);
+};
+
+/**
+ * Asks the server for the time left.
+ *
+ * @param {number} attemptId
+ * @param {number} intervalMs Regular time between two requests.
+ * @returns {Promise}
+ */
+const poll = async(attemptId, intervalMs) => {
+    try {
+        const result = await Ajax.call([{
             methodname: 'local_quiztimersync_get_time_left',
-            args: {attemptid: attemptId}
-        }])[0].then(function(result) {
-            if (result.finished) {
-                return null;
-            }
-            if (result.timeleft >= 0 && timerReady()) {
-                M.mod_quiz.timer.updateEndTime(result.timeleft);
-            }
-            timeoutId = setTimeout(function() {
-                poll(attemptId, intervalMs);
-            }, intervalMs);
-            return null;
-        }).catch(function() {
-            // Network blip or expired session: just try again later.
-            timeoutId = setTimeout(function() {
-                poll(attemptId, intervalMs);
-            }, intervalMs * 2);
-        });
-    };
-
-    return {
-        /**
-         * @param {Number} attemptId
-         * @param {Number} intervalSeconds
-         */
-        init: function(attemptId, intervalSeconds) {
-            if (timeoutId) {
-                clearTimeout(timeoutId);
-            }
-            var intervalMs = Math.max(5, intervalSeconds) * 1000;
-            timeoutId = setTimeout(function() {
-                poll(attemptId, intervalMs);
-            }, intervalMs);
+            args: {attemptid: attemptId},
+        }])[0];
+        if (result.finished) {
+            return;
         }
-    };
-});
+        apply(result.timeleft);
+        schedule(attemptId, intervalMs, intervalMs);
+    } catch {
+        // The network was interrupted or the session has expired: try again later.
+        schedule(attemptId, intervalMs, intervalMs * 2);
+    }
+};
+
+/**
+ * Starts the synchronisation.
+ *
+ * @param {number} attemptId Quiz attempt id.
+ * @param {number} intervalSeconds Seconds between two requests.
+ */
+export const init = (attemptId, intervalSeconds) => {
+    const intervalMs = intervalSeconds * 1000;
+    schedule(attemptId, intervalMs, intervalMs);
+};
