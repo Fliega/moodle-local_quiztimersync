@@ -3,6 +3,8 @@
 A local plugin that updates the countdown of a running quiz attempt when a teacher changes the available time through a
 user or group override. Learners do not have to reload the page.
 
+[![CI](https://github.com/Fliega/moodle-local_quiztimersync/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Fliega/moodle-local_quiztimersync/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Fliega/moodle-local_quiztimersync)](https://github.com/Fliega/moodle-local_quiztimersync/releases)
 ![Moodle 4.5 to 5.3](https://img.shields.io/badge/Moodle-4.5%20to%205.3-f98012)
 [![License: GPL v3 or later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 
@@ -23,6 +25,7 @@ applied as they are when a page is loaded. The plugin does not change attempts, 
 
 - Extra time from user and group overrides appears in the running countdown
 - Shortened time is applied in the same way
+- The countdown disappears when an override removes the time limit
 - Works for all quizzes of the site, without settings in the individual quiz
 - Site settings to switch the synchronisation off and to change the polling interval
 - No database tables and no scheduled tasks
@@ -33,7 +36,7 @@ applied as they are when a page is loaded. The plugin does not change attempts, 
 2. After one interval, by default 15 seconds, the browser calls the web service function
    `local_quiztimersync_get_time_left` with the id of the attempt.
 3. The server loads the attempt with the overrides of the learner and returns the seconds left. The browser sets the
-   countdown to this value and schedules the next request.
+   countdown to this value, or hides it if there is no limit any more, and schedules the next request.
 4. If a request fails, for example because of a network interruption, the browser tries again after twice the interval.
 5. Polling stops when the attempt is no longer in progress.
 
@@ -46,10 +49,8 @@ applied as they are when a page is loaded. The plugin does not change attempts, 
 | Moodle | 4.5 LTS to 5.3 LTS |
 | PHP | 8.1 or later, as required by the Moodle release |
 | Databases | All databases supported by Moodle. The plugin has no tables or queries of its own. |
-| Release | 1.0.0 (stable) |
+| Release | 1.0.1 (stable) |
 | Dependencies | None |
-
-The repository does not contain automated tests yet. Test the plugin on a staging site with the Moodle version in use.
 
 ## Installation
 

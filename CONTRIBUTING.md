@@ -20,6 +20,9 @@ agreed first. Security problems are reported privately, see [SECURITY.md](SECURI
 6. Update `CHANGELOG.md`, and `UPGRADING.md` for changes to an API or the database.
 7. Open a pull request against `main`. Describe what it changes and how it was tested.
 
+GitHub Actions checks each pull request with `moodle-plugin-ci`: coding style, PHPDoc, JavaScript build, PHPUnit and
+Behat, on Moodle 4.5 to 5.3 with PostgreSQL and MariaDB. The check `ci-result` has to pass before a merge.
+
 The maintainer merges pull requests as squash commits.
 
 ## License
