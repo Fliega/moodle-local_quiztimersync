@@ -25,6 +25,11 @@ Behat, on Moodle 4.5 to 5.3 with PostgreSQL and MariaDB. The check `ci-result` h
 
 The maintainer merges pull requests as squash commits.
 
+## Test plan
+
+The [test plan](docs/TEST_PLAN.md) lists the test data, the automatic tests and the cases to go through by hand. A change that adds
+or fixes something adds or changes a case there.
+
 ## License
 
 Contributions are accepted under the GNU General Public License v3 or later, the license of this project.
