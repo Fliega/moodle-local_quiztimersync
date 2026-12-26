@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 (2026-12-26)
+
+- When the login of a student ended during an attempt, the request for the time replaced the attempt with the login page, and text that was
+  not saved yet was lost. The attempt now stays on the screen, and the quiz shows its own message about the connection.
+- A request that the server never answers is given up after 60 seconds. Before, the countdown did not follow changes any more until the page
+  was loaded again.
+
 ## 1.0.1
 
 - An override that removes the time limit, or moves the closing time so far that Moodle shows no countdown, now ends the

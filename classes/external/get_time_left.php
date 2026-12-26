@@ -53,6 +53,7 @@ class get_time_left extends external_api {
         global $USER;
 
         $params = self::validate_parameters(self::execute_parameters(), ['attemptid' => $attemptid]);
+        self::keep_login();
 
         // Loads the quiz with the overrides of the owner of the attempt.
         $attemptobj = quiz_attempt::create($params['attemptid']);
@@ -70,6 +71,24 @@ class get_time_left extends external_api {
             'timeleft' => $timeleft === false ? -1 : max(0, (int)$timeleft),
             'finished' => false,
         ];
+    }
+
+    /**
+     * Keeps the login of somebody who works in an attempt, as every request to Moodle does.
+     *
+     * The page asks without a session update. Only then is an ended login an error there and does not replace the attempt.
+     * A login that has ended is not brought back.
+     */
+    private static function keep_login(): void {
+        global $CFG;
+        if (!defined('NO_SESSION_UPDATE') || !NO_SESSION_UPDATE) {
+            return;
+        }
+        $left = \core\session\manager::time_remaining(session_id())['timeremaining'];
+        // Moodle writes this time every 20 seconds at most, too.
+        if ($left > 0 && $left < $CFG->sessiontimeout - 20) {
+            \core\session\manager::touch_session(session_id());
+        }
     }
 
     /**

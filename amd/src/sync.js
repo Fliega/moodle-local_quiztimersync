@@ -27,6 +27,9 @@ import Ajax from 'core/ajax';
 /** @var {string} Element of the quiz module around the countdown. */
 const WRAPPER = '#quiz-timer-wrapper';
 
+/** @var {number} Milliseconds until a request without an answer counts as failed. */
+const TIMEOUT = 60000;
+
 let timeoutId = null;
 
 /**
@@ -97,17 +100,19 @@ const schedule = (attemptId, intervalMs, delayMs) => {
  */
 const poll = async(attemptId, intervalMs) => {
     try {
+        // Without a session update, an ended session is an error here. Otherwise Moodle would replace the attempt with the login
+        // page, and answers that are not saved yet would be lost. The server function extends the session itself.
         const result = await Ajax.call([{
             methodname: 'local_quiztimersync_get_time_left',
             args: {attemptid: attemptId},
-        }])[0];
+        }], true, true, true, TIMEOUT)[0];
         if (result.finished) {
             return;
         }
         apply(result.timeleft);
         schedule(attemptId, intervalMs, intervalMs);
     } catch {
-        // The network was interrupted or the session has expired: try again later.
+        // The network was interrupted, the server did not answer or the session has ended: try again later.
         schedule(attemptId, intervalMs, intervalMs * 2);
     }
 };
