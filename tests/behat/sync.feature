@@ -47,3 +47,13 @@ Feature: Changed time limits reach a running quiz attempt
     And I wait "8" seconds
     Then "#quiz-timer-wrapper" "css_element" should not be visible
     And I should see "First question"
+
+  Scenario: The attempt stays open when the login ends
+    When the login of "sophie" has ended during the attempt with quiz timer sync
+    And I wait "8" seconds
+    Then I should see "First question"
+
+  Scenario: The countdown keeps the login of a student who stays on one page
+    When the login of "sophie" was unused for "30" minutes during the attempt with quiz timer sync
+    And I wait "8" seconds
+    Then the login of "sophie" should have been extended by quiz timer sync

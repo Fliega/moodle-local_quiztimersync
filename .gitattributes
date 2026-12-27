@@ -10,3 +10,4 @@ CONTRIBUTING.md export-ignore
 SECURITY.md export-ignore
 SUPPORT.md export-ignore
 docs/ export-ignore
+/tests/fixtures/seed_exam.php export-ignore

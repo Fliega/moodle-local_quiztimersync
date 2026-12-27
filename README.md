@@ -49,8 +49,22 @@ applied as they are when a page is loaded. The plugin does not change attempts, 
 | Moodle | 4.5 LTS to 5.3 LTS |
 | PHP | 8.1 or later, as required by the Moodle release |
 | Databases | All databases supported by Moodle. The plugin has no tables or queries of its own. |
-| Release | 1.0.1 (stable) |
+| Release | 1.0.2 (stable) |
 | Dependencies | None |
+
+## Quality
+
+| What | How much (version 1.0.2) |
+|---|---|
+| Unit tests | 8 tests with 21 checks, Moodle 4.5 and 5.3, PostgreSQL and MariaDB |
+| Browser tests | 4 scenarios with 61 steps in Chrome |
+| Trial exam | 233 open attempts, four students in separate browsers, user and group overrides, longer, shorter and without a limit |
+| Outages during the trial | server silent, refusing, answering 503, needing 8 seconds for each answer, browser offline, and logins that ended |
+| Load | 15 database reads for one request, the same with 6 and with 300 questions |
+
+Moodle 5.0 to 5.2 are checked by the automatic tests of the repository only. Not tested: Firefox and Safari in the
+trial exam, and real phones. These numbers do not replace a trial on your own site. The [test plan](docs/TEST_PLAN.md)
+says how to repeat the tests.
 
 ## Installation
 
