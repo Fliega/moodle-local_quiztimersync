@@ -6,54 +6,48 @@ Quiz timer sync: live extra time in quiz attempts
 
 ## Short summary
 
-Extra time for a running Moodle quiz: when a teacher adds a user or group override, the countdown of the student changes during the attempt, without a page reload. For exams and accommodations on Moodle 4.5 to 5.3.
+Extra time during a running Moodle quiz: when a teacher adds a user or group override, the countdown on the student's page changes by itself, without a reload. For online exams and accommodations, Moodle 4.5 to 5.3.
 
 ## Description
 
-An exam has started, and a student with an approved time extension is missing the override. Or the network fails for ten minutes and a whole group should get the time back. The teacher adds the override, but the clock in the browser still shows the old time, because Moodle works it out when a page of the attempt is loaded. Students see the wrong time, worry and raise their hands, and somebody has to ask them to reload the page.
+A laptop freezes twenty minutes into the exam. You restart it, give the student ten more minutes with a user override, and walk back to your desk. A minute later the hand goes up again: the clock still shows the old time.
 
-With this plugin, the open attempt page asks the server at a fixed interval how much time is left and corrects its countdown.
+That is how Moodle works. It calculates the time when a page of the quiz is opened, and the page does not ask again. The student has the ten minutes, but cannot see them, and nobody likes to press reload in the middle of an exam.
 
-### What changes for the people in the exam
+Quiz timer sync closes this gap. It is a small plugin for sites that run timed quizzes. The open quiz page asks Moodle every 15 seconds how much time is left and corrects its countdown. Teachers go on using the user and group overrides of the quiz. There is no new page and no new button for anybody.
 
-- Students see added time on the clock of the page they are working on. They keep writing and do nothing.
-- Teachers use the user and group overrides of the quiz as before. There is no new page and no new button.
-- Shortened time arrives in the same way.
-- If an override removes the time limit, the countdown disappears and no longer submits the attempt at the old end time.
+**What happens in the room**
 
-It applies to every quiz on the site. Nothing has to be set in the individual quiz.
+You add the override at 10:40. By about 10:40 and 15 seconds the student's clock has jumped from 19 minutes to 29. The student keeps writing. It works the same way for a whole group after a network problem, and also when you take time away. If you remove the time limit, the clock disappears and the quiz is no longer handed in at the old end time.
 
-### How the time is worked out
+There is no message on the student's screen that the time has changed. Tell them, so that the jump does not surprise anybody.
 
-The plugin does not calculate anything itself. It asks the quiz module, which applies overrides, time limit and closing time as it does when a page is loaded. Attempts, overrides, answers and quiz settings are not changed by the plugin.
+**Will it slow down a big exam?**
 
-If a request fails, for example because the wireless network drops out, the browser waits for twice the interval and tries again. The requests stop when the attempt is finished.
+Every open quiz page sends one small request per interval. With 1000 students and 15 seconds that makes about 67 requests per second. If this worries you, choose a longer interval: with 60 seconds it is about 17. If the server does not answer, the page waits twice as long before it asks again, and the student can carry on.
 
-### Planning for large exams
+I tried it with 233 open attempts, and with a server that was slow, silent or refusing. I have not tried it in Firefox or Safari, or on phones, so do a practice quiz first if your students use those.
 
-Each open attempt page sends one small request per interval. With 1000 students and the default of 15 seconds, that is about 67 requests per second. For very large exams, choose a longer interval. The countdown then takes a little longer to change. The shortest possible interval is 5 seconds.
+**Where the clock does not change**
 
-### Permissions and data protection
+- on the summary page before handing in
+- on a page that was opened without a countdown; the next page has one
+- in the Moodle app
+- in a browser without JavaScript
 
-There are no roles or capabilities to configure. The request needs a login and access to the quiz, and the server answers only for an attempt of the person who asks. Who may add an override is still decided by the permissions of the quiz.
+**Installing it**
 
-The plugin has no database tables, stores no personal data and contacts no other server. It declares this through the Moodle Privacy API.
+Install the plugin and run the upgrade. It is on straight away, for every quiz on the site. To change the interval or switch it off, go to Site administration > Plugins > Local plugins > Quiz timer sync. To see it work, open a practice quiz as a student in one browser and add an override as a teacher in another.
 
-### Setting it up
+It needs no other plugin and has no permissions to set up. A student can only ask for the time of their own attempt.
 
-1. Install the plugin and complete the upgrade. It is active straight away.
-2. Open Site administration > Plugins > Local plugins > Quiz timer sync if you want to change the poll interval or switch the function off.
-3. Test it with a practice quiz: start an attempt as a student, add a user override as a teacher, and watch the clock.
+**Personal data**
 
-### What it does not do
+The plugin stores nothing and contacts no other server. It does not calculate the time itself either; it passes on what the quiz says.
 
-- The new time appears after the next request, by default within about 15 seconds.
-- Students get no message that their time has changed. Tell them if it matters.
-- An attempt page that was opened without a countdown gets one only when the next page is loaded.
-- The summary page before submission is not updated, and neither are attempts in the Moodle App.
-- JavaScript has to be available in the browser.
+## Picture
 
-It needs no other plugin and works with all databases that Moodle supports.
+The header drawing of the README, as a still PNG in the ratio 2:1.
 
 ## Tags
 
