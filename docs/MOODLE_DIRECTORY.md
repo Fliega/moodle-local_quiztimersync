@@ -10,7 +10,7 @@ Extra time during a running Moodle quiz: when a teacher adds a user or group ove
 
 ## Description
 
-`Local plugin` `local/quiztimersync`
+`Local plugin [local/quiztimersync]`
 
 You give a student ten more minutes, and the clock on their screen changes by itself. Quiz timer sync works in every timed quiz of your site, with the normal user and group overrides. No other plugin is needed.
 
