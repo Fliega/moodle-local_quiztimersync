@@ -25,6 +25,14 @@ Behat, on Moodle 4.5 to 5.3 with PostgreSQL and MariaDB. The check `ci-result` h
 
 The maintainer merges pull requests as squash commits.
 
+## Running the tests
+
+| Tests | Command |
+|---|---|
+| Unit tests | `vendor/bin/phpunit --testsuite local_quiztimersync_testsuite` in the Moodle root |
+| Browser tests | `php admin/tool/behat/cli/run.php --tags=@local_quiztimersync` in the Moodle root |
+| JavaScript tests | `node --test 'tests/js/*.test.mjs'` in the folder of the plugin, Node 22.15 or newer |
+
 ## Test plan
 
 The [test plan](docs/TEST_PLAN.md) lists the test data, the automatic tests and the cases to go through by hand. A change that adds

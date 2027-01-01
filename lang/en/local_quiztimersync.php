@@ -18,7 +18,7 @@
  * Language strings for local_quiztimersync.
  *
  * @package    local_quiztimersync
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -28,7 +28,7 @@ defined('MOODLE_INTERNAL') || die();
 $string['enabled'] = 'Enable live timer sync';
 $string['enabled_desc'] = 'While a student is on a quiz attempt page, poll the server so that changes from user or group overrides appear on their timer without a page reload.';
 $string['interval'] = 'Poll interval (seconds)';
-$string['interval_desc'] = 'How often the attempt page checks the server. Minimum 5. Lower values update faster but add server load during busy exams.';
+$string['interval_desc'] = 'How often the attempt page checks the server. Minimum 5, maximum 3600. Lower values update faster but add server load during busy exams.';
 $string['notyourattempt'] = 'You can only check the timer of your own attempt.';
 $string['pluginname'] = 'Quiz timer sync';
 $string['privacy:metadata'] = 'The Quiz timer sync plugin does not store any personal data.';

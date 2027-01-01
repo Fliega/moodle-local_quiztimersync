@@ -17,7 +17,7 @@
  * Keeps the quiz countdown in step with the server, so changes made by an override appear without a page reload.
  *
  * @module     local_quiztimersync/sync
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -55,6 +55,22 @@ const showTimer = (visible) => {
 };
 
 /**
+ * Whether the countdown has reached zero and the quiz module is submitting the page.
+ *
+ * @returns {boolean}
+ */
+const isSubmitting = () => document.querySelector('input[name="timeup"]')?.value === '1';
+
+/**
+ * Takes back the warning of the last 100 seconds. The quiz module sets it, but never removes it when the time grows again.
+ */
+const clearWarning = () => {
+    const countdown = document.querySelector('#quiz-timer');
+    countdown?.classList.remove(...[...countdown.classList].filter((name) => /^timeleft\d+$/.test(name)));
+    document.querySelector('#toggle-timer')?.removeAttribute('disabled');
+};
+
+/**
  * Applies the time left to the countdown.
  *
  * @param {number} timeLeft Seconds left, or -1 when there is nothing to count down.
@@ -74,6 +90,7 @@ const apply = (timeLeft) => {
     if (Math.abs(Date.now() + timeLeft * 1000 - timer.endtime) > timer.threshold) {
         // The quiz module starts a new update loop with each new end time, so the old one has to stop first.
         timer.stop();
+        clearWarning();
         timer.updateEndTime(timeLeft);
         showTimer(true);
     }
@@ -106,7 +123,8 @@ const poll = async(attemptId, intervalMs) => {
             methodname: 'local_quiztimersync_get_time_left',
             args: {attemptid: attemptId},
         }], true, true, true, TIMEOUT)[0];
-        if (result.finished) {
+        if (result.finished || isSubmitting()) {
+            // A new end time now would submit the page a second time while the server still works on the first.
             return;
         }
         apply(result.timeleft);

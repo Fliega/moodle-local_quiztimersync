@@ -20,7 +20,7 @@ namespace local_quiztimersync\privacy;
  * Privacy provider: the plugin stores no personal data.
  *
  * @package    local_quiztimersync
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

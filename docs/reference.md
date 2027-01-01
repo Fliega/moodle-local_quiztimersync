@@ -19,7 +19,7 @@
 | Moodle | 4.5 LTS to 5.3 LTS |
 | PHP | 8.1 or later, as required by the Moodle release |
 | Databases | All databases supported by Moodle. The plugin has no tables or queries of its own. |
-| Release | 1.0.2 (stable) |
+| Release | 1.0.3 (stable) |
 | Dependencies | None |
 
 ## Configuration
@@ -29,7 +29,7 @@
 | Setting | Default | Purpose |
 | --- | --- | --- |
 | Enable live timer sync | On | Loads the synchronisation on quiz attempt pages |
-| Poll interval (seconds) | 15 | Time between two requests of a browser. Values from 1 to 4 are raised to 5; 0 or an empty value means 15 |
+| Poll interval (seconds) | 15 | Time between two requests of a browser. Values from 1 to 4 are raised to 5, values above 3600 count as 3600; 0 or an empty value means 15 |
 
 Every open attempt page sends one request per interval. As a planning figure, 1000 simultaneous attempts at 15 seconds
 cause about 67 requests per second. A longer interval reduces the load and delays the update of the countdown.
@@ -51,6 +51,9 @@ cause about 67 requests per second. A longer interval reduces the load and delay
 - A change becomes visible after the next request, by default within about 15 seconds. It is not pushed to the browser.
 - The plugin updates an existing countdown. If the page was loaded without one, because the quiz had no time limit at that
   moment or Moodle does not show the closing time yet, a countdown appears only after the next page load.
+- A time limit that is removed completely in the last seconds, after the last request of the page, comes too late: the old
+  countdown ends and submits the attempt. Extra time given in the last seconds is safe, because the server then keeps the
+  attempt open.
 - Only the attempt page is covered. The summary page before submission is not updated.
 - No message tells the learner that the time has changed.
 - JavaScript is required. Attempts in the Moodle app are not covered.

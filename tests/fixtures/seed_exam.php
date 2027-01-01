@@ -18,7 +18,7 @@
  * Creates the exam of the test plan on a test site.
  *
  * @package    local_quiztimersync
- * @author     Fliega (https://github.com/Fliega)
+ * @author     Fliega (http://fliega.com)
  * @copyright  2026 Fliega
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

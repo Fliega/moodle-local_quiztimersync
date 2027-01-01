@@ -57,3 +57,42 @@ Feature: Changed time limits reach a running quiz attempt
     When the login of "sophie" was unused for "30" minutes during the attempt with quiz timer sync
     And I wait "8" seconds
     Then the login of "sophie" should have been extended by quiz timer sync
+
+  Scenario: Extra time in the last seconds takes the warning back
+    Given the following "mod_quiz > user overrides" exist:
+      | quiz   | user   | timelimit |
+      | Quiz 1 | sophie | 90        |
+    And I reload the page
+    And I should see "0:01:" in the "#quiz-time-left" "css_element"
+    And the "disabled" attribute of "#toggle-timer" "css_element" should be set
+    When the time limit of "sophie" in "Quiz 1" is changed to "690" seconds during the attempt with quiz timer sync
+    And I wait "8" seconds
+    Then I should see "0:1" in the "#quiz-time-left" "css_element"
+    And the "disabled" attribute of "#toggle-timer" "css_element" should not be set
+    And I press "Hide"
+    And "#quiz-time-left" "css_element" should not be visible
+
+  Scenario: A group gets extra time, and the last answer is still counted
+    Given the following "groups" exist:
+      | name             | course | idnumber |
+      | Lab "B" & extra  | C1     | LABB     |
+    And the following "group members" exist:
+      | user   | group |
+      | sophie | LABB  |
+    When the following "mod_quiz > group overrides" exist:
+      | quiz   | group | timelimit |
+      | Quiz 1 | LABB  | 3000      |
+    And I wait "8" seconds
+    Then I should see "0:49:" in the "#quiz-time-left" "css_element"
+    And I click on "True" "radio" in the "First question" "question"
+    And I press "Finish attempt ..."
+    And I press "Submit all and finish"
+    And I click on "Submit all and finish" "button" in the "Submit all your answers and finish?" "dialogue"
+    And I should see "Finished" in the "Status" "table_row"
+
+  Scenario: Time taken away ends the attempt at the new time with the answer on the page
+    Given I click on "True" "radio" in the "First question" "question"
+    When the time limit of "sophie" in "Quiz 1" is changed to "1" seconds during the attempt with quiz timer sync
+    And I wait "10" seconds
+    Then I should see "Finished" in the "Status" "table_row"
+    And I should see "Mark 1.00 out of 1.00" in the "First question" "question"
