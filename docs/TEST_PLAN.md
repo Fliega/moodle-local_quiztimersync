@@ -34,9 +34,10 @@ Student number 6 is in `Lab 1`, number 1 in `Lab "B" & co`.
 |---|---|---|
 | Unit tests | `vendor/bin/phpunit --testsuite local_quiztimersync_testsuite` | no failures |
 | One test | `vendor/bin/phpunit --filter get_time_left` | no failures |
-| Browser tests | `php admin/tool/behat/cli/run.php --tags=@local_quiztimersync` | 4 scenarios pass |
+| Browser tests | `php admin/tool/behat/cli/run.php --tags=@local_quiztimersync` | 7 scenarios pass |
+| JavaScript tests | `node --test 'tests/js/*.test.mjs'` in the folder of the plugin, with Node 22.15 or newer; no Moodle needed | no failures |
 | Coding style | `moodle-plugin-ci phpcs --max-warnings 0 local/quiztimersync` | no output |
-| JavaScript | `npx grunt amd --root=local/quiztimersync` | no warnings, `amd/build` unchanged |
+| JavaScript build | `npx grunt amd --root=local/quiztimersync` | no warnings, `amd/build` unchanged |
 
 ## Short round (about 15 minutes)
 
@@ -68,6 +69,14 @@ Student number 6 is in `Lab 1`, number 1 in `Lab "B" & co`.
   Extra time given now does not reopen the attempt; the student can still submit it.
 - [ ] TP-28 Two tabs of the same attempt: both show the new time.
 - [ ] TP-29 Preview as the teacher: the countdown follows an override for the teacher.
+- [ ] TP-30 Let the countdown run below 15 seconds, so that it turns red and its **Hide** button is grey. Give 10 more minutes before it
+  ends: the countdown is back in its normal colour, the button works, and the attempt goes on. *Behat*
+- [ ] TP-31 Take a student out of the group that has extra time: the countdown goes back to the time of the quiz. If that time is already
+  over, the attempt is submitted with the saved answers. *PHPUnit, Behat*
+- [ ] TP-32 Set the clock of the student's computer ten minutes back, then ten minutes ahead, during the attempt. After the next request
+  the countdown shows the time of the server again. *JavaScript*
+- [ ] TP-33 Set **Poll interval** to 9999999 and open an attempt: the browser asks once an hour and does not send request after request.
+  Set the interval back. *PHPUnit*
 
 ## Refused access
 
@@ -75,7 +84,9 @@ Student number 6 is in `Lab 1`, number 1 in `Lab "B" & co`.
   `require(['core/ajax'], a => a.call([{methodname: 'local_quiztimersync_get_time_left', args: {attemptid: 1}}])[0].then(console.log, console.log))`.
   The answer is an error, without a time. *PHPUnit*
 - [ ] TP-41 The same with an attempt id that does not exist, with 0 and with a negative number: an error each time.
-- [ ] TP-42 A student whose enrolment was suspended during the attempt gets no time any more.
+- [ ] TP-42 A student whose enrolment was suspended during the attempt gets no time any more. *PHPUnit*
+- [ ] TP-43 Hide the quiz while a student works on it: the function answers with an error, and the page of the student keeps its last
+  countdown and the typed text. *PHPUnit*
 
 ## Outages
 
@@ -91,10 +102,14 @@ Student number 6 is in `Lab 1`, number 1 in `Lab "B" & co`.
 - [ ] TP-54 The server answers with 503: as TP-52.
 - [ ] TP-55 Every answer takes 8 seconds: the new time appears, and never more than one request waits.
 - [ ] TP-56 Close the laptop for five minutes and open it again: the countdown is right after the next request.
+- [ ] TP-57 Delay the answers of the server by several seconds and let the countdown reach zero: the attempt is submitted once, and the
+  student sees the review page or the summary, not the message that the attempt is already closed. *JavaScript*
+- [ ] TP-58 Stop the web server one minute before the end of an attempt and start it again after the end. The page submits as Moodle does
+  without this plugin, and the answers saved before count.
 
 ## Beside other plugins
 
-- [ ] TP-60 With [Exam Heartbeat](https://github.com/Fliega/moodle-local_examheartbeat): time given in its dashboard appears in the
+- [ ] TP-60 With another plugin that writes overrides of the quiz, for example an exam dashboard: time given there appears in the
   countdown.
 - [ ] TP-61 With [Shield](https://github.com/Fliega/moodle-quizaccess_shield): countdown and extra time as in the short round.
 - [ ] TP-62 On a site with none of them: the short round passes.

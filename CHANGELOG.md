@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3 (2027-01-01)
+
+- Extra time given in the last seconds of an attempt left the countdown red and its button "Hide" switched off. Both are back to normal now.
+- When an answer of a slow server arrived while the attempt was being submitted at the end of the time, the page submitted a second time, and
+  the student could see an error about an attempt that is already closed.
+- A very large poll interval, more than 24 days, made each browser send requests without a pause. The interval is now one hour at most.
+
 ## 1.0.2 (2026-12-26)
 
 - When the login of a student ended during an attempt, the request for the time replaced the attempt with the login page, and text that was

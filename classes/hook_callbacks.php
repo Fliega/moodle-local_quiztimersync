@@ -22,13 +22,16 @@ use core\hook\output\before_footer_html_generation;
  * Loads the synchronisation on the quiz attempt page.
  *
  * @package    local_quiztimersync
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class hook_callbacks {
     /** @var int Shortest time between two requests of a browser, in seconds. */
     private const MIN_INTERVAL = 5;
+
+    /** @var int Longest time between two requests of a browser, in seconds. A timer of more than 24 days fires immediately. */
+    private const MAX_INTERVAL = HOURSECS;
 
     /** @var int Time between two requests when the setting is empty, in seconds. */
     private const DEFAULT_INTERVAL = 15;
@@ -49,6 +52,7 @@ class hook_callbacks {
             return;
         }
         $interval = (int)get_config('local_quiztimersync', 'interval') ?: self::DEFAULT_INTERVAL;
-        $PAGE->requires->js_call_amd('local_quiztimersync/sync', 'init', [$attemptid, max(self::MIN_INTERVAL, $interval)]);
+        $interval = min(self::MAX_INTERVAL, max(self::MIN_INTERVAL, $interval));
+        $PAGE->requires->js_call_amd('local_quiztimersync/sync', 'init', [$attemptid, $interval]);
     }
 }

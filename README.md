@@ -65,13 +65,14 @@ When a request fails, the browser waits twice the interval before it asks again.
 
 <br>
 
-| What | How much (version 1.0.2) |
+| What | How much (version 1.0.3; the rows marked * were measured with 1.0.2) |
 |---|---|
-| Unit tests | 8 tests with 21 checks, Moodle 4.5 and 5.3, PostgreSQL and MariaDB |
-| Browser tests | 4 scenarios with 61 steps in Chrome |
-| Trial exam | 233 open attempts, four students in separate browsers |
-| Outages | server silent, refusing, answering 503, taking 8 seconds per answer; browser offline; login ended |
-| Load | 15 database reads per request, the same with 6 and with 300 questions |
+| Unit tests | 32 tests with 98 checks, Moodle 4.5 and 5.3, each with PostgreSQL and MariaDB |
+| Browser tests | 7 scenarios with 122 steps in Chrome, Moodle 4.5 and 5.3 |
+| JavaScript tests | 18 tests, also with a server that refuses, hangs or has ended the login |
+| Trial exam * | 233 open attempts, four students in separate browsers |
+| Outages * | server silent, refusing, answering 503, taking 8 seconds per answer; browser offline; login ended |
+| Load * | 15 database reads per request, the same with 6 and with 300 questions |
 
 Firefox, Safari and real phones were not part of the trial exam. Try it on your own site first; the
 [test plan](docs/TEST_PLAN.md) shows how.

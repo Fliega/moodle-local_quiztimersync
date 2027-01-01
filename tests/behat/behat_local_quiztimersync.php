@@ -23,7 +23,7 @@ require_once(__DIR__ . '/../../../../lib/behat/behat_base.php');
  *
  * @package    local_quiztimersync
  * @category   test
- * @author     Fliega (https://github.com/Fliega)
+ * @author     Fliega (http://fliega.com)
  * @copyright  2026 Fliega
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -63,5 +63,24 @@ class behat_local_quiztimersync extends behat_base {
         if ($DB->get_field('sessions', 'MAX(timemodified)', $params) < time() - MINSECS) {
             throw new \Behat\Mink\Exception\ExpectationException('The login was not extended.', $this->getSession());
         }
+    }
+
+    /**
+     * Gives a person another time limit while an attempt is open.
+     *
+     * @When the time limit of :username in :quiz is changed to :seconds seconds during the attempt with quiz timer sync
+     * @param string $username User name.
+     * @param string $quiz Name of the quiz.
+     * @param int $seconds New time limit.
+     */
+    public function the_time_limit_is_changed(string $username, string $quiz, int $seconds): void {
+        global $DB;
+        $quizid = $DB->get_field('quiz', 'id', ['name' => $quiz], MUST_EXIST);
+        $userid = $this->get_user_id_by_identifier($username);
+        $values = ['userid' => $userid, 'timelimit' => $seconds];
+        if ($id = $DB->get_field('quiz_overrides', 'id', ['quiz' => $quizid, 'userid' => $userid])) {
+            $values['id'] = $id;
+        }
+        \mod_quiz\quiz_settings::create($quizid)->get_override_manager()->save_override($values);
     }
 }

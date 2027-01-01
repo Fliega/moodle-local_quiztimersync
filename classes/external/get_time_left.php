@@ -26,7 +26,7 @@ use mod_quiz\quiz_attempt;
  * Returns the time left on an own quiz attempt, with overrides applied.
  *
  * @package    local_quiztimersync
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
